@@ -6,6 +6,8 @@ a boss fight every 5th wave, timed power-up drops, and a high-score chase.
 ## How to play
 
 - **WASD / arrows** move, **Space** shoots, **Escape** pauses, **M** mutes.
+- On touch screens: **drag** anywhere to fly (the ship chases your finger and
+  auto-fires); tap the **II** button to pause.
 - Survive waves; every 5th wave is a boss with escalating attack phases.
 - Enemies sometimes drop power-ups: 3-way spread, rapid fire, speed boost
   (10 s each), and a shield that absorbs one hit.

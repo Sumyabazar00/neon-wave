@@ -115,3 +115,17 @@ verified by playing.
 
 Touch/mobile input, gamepad, music tracks, multiple player ships, persistent
 meta-progression, online leaderboards.
+
+## v1.1 — Mobile support (added 2026-06-13)
+
+- **Touch input via Pointer Events:** drag anywhere on the canvas to fly — the
+  ship chases the finger at normal ship speed. Touch is converted to the same
+  axis input the keyboard produces, so the game core is unchanged. Auto-fire
+  while touching. The chase target sits 80 px above the finger so the thumb
+  does not cover the ship.
+- **Responsive scaling:** the whole stage (canvas + overlay UI) scales down
+  with a CSS transform to fit the viewport; page scrolling and touch gestures
+  on the stage are suppressed.
+- **Pause button** in the HUD (phones have no Escape key); tapping the pause
+  screen resumes.
+- Everything else, including the remaining out-of-scope list, is unchanged.

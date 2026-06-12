@@ -1,5 +1,6 @@
 import { Input } from './core/input';
 import { Loop } from './core/loop';
+import { axesToward, TouchControls } from './core/touch';
 import { Game } from './game/game';
 import { mulberry32 } from './game/rng';
 import { TICK } from './game/types';
@@ -12,6 +13,17 @@ import { Sfx } from './audio/sfx';
 const canvas = document.querySelector('#game') as HTMLCanvasElement;
 const ctx = canvas.getContext('2d')!;
 const input = new Input(window);
+const touch = new TouchControls(canvas);
+const stage = document.querySelector('#stage') as HTMLElement;
+
+// Scale the whole stage (canvas + overlay) down to fit small screens.
+function fitStage(): void {
+  const scale = Math.min(1, window.innerWidth / 488, window.innerHeight / 664);
+  stage.style.transform = `scale(${scale})`;
+  stage.style.margin = scale < 1 ? '8px auto' : '24px auto';
+}
+window.addEventListener('resize', fitStage);
+fitStage();
 const renderer = new Renderer(ctx);
 const hud = new Hud();
 const screens = new Screens();
@@ -52,7 +64,10 @@ function togglePause(): void {
 function update(dt: number): void {
   if (input.consumePause()) togglePause();
   if (mode !== 'running') return;
-  game.tick(input.read(), dt);
+  const playerInput = touch.active
+    ? { ...axesToward(game.player.pos, touch.target), fire: true } // drag to fly, auto-fire
+    : input.read();
+  game.tick(playerInput, dt);
   sfx.play(game.events);
   renderer.update(dt, game);
   hud.update(game);
@@ -79,6 +94,8 @@ window.addEventListener('blur', () => {
 });
 document.querySelector('#start-btn')!.addEventListener('click', startRun);
 document.querySelector('#restart-btn')!.addEventListener('click', startRun);
+document.querySelector('#pause-btn')!.addEventListener('click', togglePause);
+document.querySelector('#pause-screen')!.addEventListener('click', togglePause);
 
 screens.showTitle(highScore);
 new Loop(TICK, update, () => renderer.draw(game)).start();
