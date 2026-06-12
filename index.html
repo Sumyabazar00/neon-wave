@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Wave</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #05060f; color: #9ff; font-family: ui-monospace, Consolas, monospace; }
+    #stage { position: relative; width: 480px; height: 640px; margin: 24px auto; }
+    canvas { display: block; background: #05060f; box-shadow: 0 0 24px #0ff3; }
+    .overlay { position: absolute; inset: 0; pointer-events: none; }
+    #hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; font-size: 13px; text-shadow: 0 0 6px #0ff; }
+    #bossbar { position: absolute; top: 30px; left: 8px; right: 8px; height: 6px; background: #f0f3; display: none; }
+    #bossbar div { height: 100%; width: 100%; background: #f0f; box-shadow: 0 0 8px #f0f; }
+    .screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #05060fd0; pointer-events: auto; text-align: center; }
+    .hidden { display: none; }
+    h1 { color: #0ff; text-shadow: 0 0 14px #0ff; letter-spacing: 6px; margin: 0; }
+    p { margin: 0; }
+    button { background: none; border: 1px solid #0ff; color: #0ff; padding: 8px 24px; font: inherit; cursor: pointer; text-shadow: 0 0 6px #0ff; }
+    button:hover { background: #0ff2; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game" width="480" height="640"></canvas>
+    <div class="overlay">
+      <div id="hud">
+        <span id="score">SCORE 0</span>
+        <span id="effects"></span>
+        <span id="lives">LIVES x3</span>
+      </div>
+      <div id="bossbar"><div></div></div>
+      <div id="title-screen" class="screen">
+        <h1>NEON WAVE</h1>
+        <p id="title-high"></p>
+        <p>WASD / arrows to move &middot; Space to shoot</p>
+        <p>Escape pauses &middot; M mutes</p>
+        <button id="start-btn">START [Enter]</button>
+      </div>
+      <div id="pause-screen" class="screen hidden">
+        <h1>PAUSED</h1>
+        <p>Press Escape to resume</p>
+      </div>
+      <div id="gameover-screen" class="screen hidden">
+        <h1>GAME OVER</h1>
+        <p id="final-score"></p>
+        <p id="high-score"></p>
+        <button id="restart-btn">RESTART [Enter]</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
