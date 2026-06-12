@@ -4,21 +4,81 @@ import { Game } from './game/game';
 import { mulberry32 } from './game/rng';
 import { TICK } from './game/types';
 import { Renderer } from './render/renderer';
+import { loadHighScore, loadMuted, saveHighScore, saveMuted } from './save/storage';
+import { Hud } from './ui/hud';
+import { Screens } from './ui/screens';
+import { Sfx } from './audio/sfx';
 
 const canvas = document.querySelector('#game') as HTMLCanvasElement;
 const ctx = canvas.getContext('2d')!;
 const input = new Input(window);
 const renderer = new Renderer(ctx);
-const game = new Game(mulberry32((Date.now() % 0xffffffff) >>> 0));
+const hud = new Hud();
+const screens = new Screens();
+const sfx = new Sfx();
+sfx.muted = loadMuted();
 
-// Hide overlay screens for now; Task 13 wires them properly.
-document.querySelector('#title-screen')?.classList.add('hidden');
+type AppMode = 'title' | 'running' | 'paused' | 'gameover';
+let mode: AppMode = 'title';
+let highScore = loadHighScore();
+let game = newGame();
 
-new Loop(
-  TICK,
-  (dt) => {
-    game.tick(input.read(), dt);
-    renderer.update(dt, game);
-  },
-  () => renderer.draw(game),
-).start();
+function newGame(): Game {
+  const g = new Game(mulberry32((Date.now() % 0xffffffff) >>> 0));
+  // Debug helper: ?wave=4 starts just before the first boss.
+  g.wave = Number(new URLSearchParams(location.search).get('wave')) || 0;
+  return g;
+}
+
+function startRun(): void {
+  game = newGame();
+  screens.hideTitle();
+  screens.hideGameOver();
+  screens.hidePause();
+  (document.activeElement as HTMLElement | null)?.blur(); // keep Space from re-clicking the button
+  mode = 'running';
+}
+
+function togglePause(): void {
+  if (mode === 'running') {
+    mode = 'paused';
+    screens.showPause();
+  } else if (mode === 'paused') {
+    mode = 'running';
+    screens.hidePause();
+  }
+}
+
+function update(dt: number): void {
+  if (input.consumePause()) togglePause();
+  if (mode !== 'running') return;
+  game.tick(input.read(), dt);
+  sfx.play(game.events);
+  renderer.update(dt, game);
+  hud.update(game);
+  if (game.mode === 'gameover') {
+    mode = 'gameover';
+    if (game.score > highScore) {
+      highScore = game.score;
+      saveHighScore(highScore);
+    }
+    screens.showGameOver(game.score, highScore);
+  }
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Enter' && (mode === 'title' || mode === 'gameover')) startRun();
+  if (e.code === 'KeyM') {
+    sfx.muted = !sfx.muted;
+    saveMuted(sfx.muted);
+  }
+  if (['ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
+});
+window.addEventListener('blur', () => {
+  if (mode === 'running') togglePause();
+});
+document.querySelector('#start-btn')!.addEventListener('click', startRun);
+document.querySelector('#restart-btn')!.addEventListener('click', startRun);
+
+screens.showTitle(highScore);
+new Loop(TICK, update, () => renderer.draw(game)).start();
