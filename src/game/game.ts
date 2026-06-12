@@ -3,14 +3,13 @@ import { createBoss, updateBoss, type Boss } from './boss';
 import { circlesOverlap } from './collision';
 import { createEnemy, splitterChildren, updateEnemy } from './enemies';
 import { createPlayer, updatePlayer, type Player, type PlayerInput } from './player';
-import { applyPickup, rollDrop } from './powerups';
+import { applyPickup, POWERUP_KINDS, rollDrop } from './powerups';
 import type { Rng } from './rng';
-import { ARENA_H, ARENA_W, type Bullet, type Drop, type Enemy, type GameEvent, type PowerUpKind } from './types';
+import { ARENA_H, ARENA_W, type Bullet, type Drop, type Enemy, type GameEvent } from './types';
 import { generateWave, isBossWave, type SpawnPlan } from './waves';
 
 export type Mode = 'playing' | 'gameover';
 
-const POWERUP_KINDS: PowerUpKind[] = ['spread', 'rapid', 'speed', 'shield'];
 const DROP_FALL_SPEED = 80;
 const DROP_RADIUS = 12;
 
@@ -119,7 +118,7 @@ export class Game {
     for (const e of this.enemies) {
       if (circlesOverlap(e.pos, e.radius, this.player.pos, this.player.radius)) {
         e.hp = 0;
-        this.events.push({ type: 'explosion', pos: { ...e.pos }, big: false });
+        this.killEnemy(e); // score, explosion event, splitter split, drop roll
         this.hitPlayer();
       }
     }

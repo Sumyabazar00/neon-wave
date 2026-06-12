@@ -108,3 +108,26 @@ test('touching a drop applies its effect', () => {
   expect(g.drops).toHaveLength(0);
   expect(g.events.some((e) => e.type === 'pickup')).toBe(true);
 });
+
+test('clearing a wave pays the wave-clear bonus on advance', () => {
+  const g = new Game(mulberry32(1));
+  g.wave = 1; // field is clear, pretend wave 1 was just finished
+  g.tick(IDLE, TICK);
+  expect(g.wave).toBe(2);
+  expect(g.score).toBe(60); // 50 + 10 * 1
+});
+
+test('splitter that rams the player still splits and scores', () => {
+  const g = runningGame();
+  const s = createEnemy('splitter', 240, 1);
+  // Place splitter away from player's respawn point so the minis survive
+  s.pos = { x: g.player.pos.x, y: g.player.pos.y - 100 };
+  g.enemies.push(s);
+  // Move player to overlap the splitter
+  g.player.pos = { ...s.pos };
+  g.tick(IDLE, TICK);
+  expect(g.lives).toBe(2);
+  expect(g.score).toBe(25); // splitter score awarded
+  g.tick(IDLE, TICK); // pending children flush on the next resolve pass
+  expect(g.enemies.filter((e) => e.kind === 'mini')).toHaveLength(2);
+});
