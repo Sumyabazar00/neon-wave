@@ -95,6 +95,7 @@ export class Game {
             e.hp -= 1;
             consumed = true;
             if (e.hp <= 0) this.killEnemy(e);
+            else this.events.push({ type: 'hitFlash', pos: { ...e.pos } });
             break;
           }
         }
@@ -102,6 +103,7 @@ export class Game {
           this.boss.hp -= 1;
           consumed = true;
           if (this.boss.hp <= 0) this.killBoss();
+          else this.events.push({ type: 'hitFlash', pos: { ...b.pos } });
         }
       } else if (circlesOverlap(b.pos, b.radius, this.player.pos, this.player.radius)) {
         consumed = true;

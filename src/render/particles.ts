@@ -5,6 +5,18 @@ interface Particle { x: number; y: number; vx: number; vy: number; life: number;
 export class Particles {
   private list: Particle[] = [];
 
+  trail(pos: Vec2, color: string): void {
+    this.list.push({
+      x: pos.x + (Math.random() - 0.5) * 4,
+      y: pos.y,
+      vx: (Math.random() - 0.5) * 30,
+      vy: 60 + Math.random() * 60,
+      life: 0.25,
+      max: 0.25,
+      color,
+    });
+  }
+
   burst(pos: Vec2, count: number, color: string): void {
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;

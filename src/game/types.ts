@@ -38,4 +38,5 @@ export type GameEvent =
   | { type: 'pickup'; kind: PowerUpKind }
   | { type: 'playerHit' }
   | { type: 'bossSpawn' }
-  | { type: 'gameOver' };
+  | { type: 'gameOver' }
+  | { type: 'hitFlash'; pos: Vec2 };

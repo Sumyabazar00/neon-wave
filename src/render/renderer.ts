@@ -17,7 +17,7 @@ const COLORS = {
 } as const;
 
 const ENEMY_SIDES: Record<Enemy['kind'], number> = { drifter: 6, darter: 3, gunner: 4, splitter: 5, mini: 3 };
-const DROP_LETTER: Record<PowerUpKind, string> = { spread: '3', rapid: 'R', speed: 'F', shield: 'S' };
+const DROP_LETTER: Record<PowerUpKind, string> = { spread: '3', rapid: 'R', speed: 'V', shield: 'S' };
 
 export class Renderer {
   private starfield = new Starfield(90);
@@ -39,7 +39,9 @@ export class Renderer {
         this.shake = 9;
         this.particles.burst(game.player.pos, 30, COLORS.player);
       }
+      if (ev.type === 'hitFlash') this.particles.burst(ev.pos, 4, '#fff');
     }
+    this.particles.trail({ x: game.player.pos.x, y: game.player.pos.y + 12 }, '#08f');
   }
 
   draw(game: Game): void {

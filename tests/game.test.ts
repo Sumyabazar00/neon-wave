@@ -117,6 +117,18 @@ test('clearing a wave pays the wave-clear bonus on advance', () => {
   expect(g.score).toBe(60); // 50 + 10 * 1
 });
 
+test('damaging without killing emits a hitFlash event', () => {
+  const g = runningGame();
+  const e = createEnemy('gunner', 100, 1); // 3 hp
+  e.pos.y = 300;
+  g.enemies.push(e);
+  g.bullets.push({ pos: vec(100, 300), vel: vec(0, 0), radius: 3, friendly: true });
+  g.tick(IDLE, TICK);
+  expect(g.enemies).toHaveLength(1);
+  expect(g.events.some((ev) => ev.type === 'hitFlash')).toBe(true);
+  expect(g.events.some((ev) => ev.type === 'explosion')).toBe(false);
+});
+
 test('splitter that rams the player still splits and scores', () => {
   const g = runningGame();
   const s = createEnemy('splitter', 240, 1);
