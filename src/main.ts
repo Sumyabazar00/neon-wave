@@ -16,11 +16,17 @@ const input = new Input(window);
 const touch = new TouchControls(canvas);
 const stage = document.querySelector('#stage') as HTMLElement;
 
-// Scale the whole stage (canvas + overlay) down to fit small screens.
+// Scale the whole stage (canvas + overlay) to fit, then center it in the
+// viewport. The transform doesn't change the layout box, so we position
+// explicitly from the scaled dimensions rather than relying on margin:auto
+// (which collapses when the 480px box is wider than a phone screen).
 function fitStage(): void {
   const scale = Math.min(1, window.innerWidth / 488, window.innerHeight / 664);
+  const w = 480 * scale;
+  const h = 640 * scale;
   stage.style.transform = `scale(${scale})`;
-  stage.style.margin = scale < 1 ? '8px auto' : '24px auto';
+  stage.style.left = `${Math.max(0, (window.innerWidth - w) / 2)}px`;
+  stage.style.top = `${Math.max(0, (window.innerHeight - h) / 2)}px`;
 }
 window.addEventListener('resize', fitStage);
 fitStage();
